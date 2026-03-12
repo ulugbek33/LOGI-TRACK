@@ -1,0 +1,421 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>LogiTrack Portal</title>
+
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"
+          integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH"
+          crossorigin="anonymous">
+
+    <!-- Custom styles -->
+    <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+<nav class="navbar navbar-expand-lg navbar-dark bg-primary shadow-sm">
+    <div class="container-fluid">
+        <a class="navbar-brand fw-bold" href="#">LogiTrack</a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav"
+                aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                <li class="nav-item">
+                    <a class="nav-link active" href="#" data-section="public-section">Public Tracking</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="#" data-section="auth-section">Auth</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="#" data-section="client-section">Client</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="#" data-section="admin-section">Admin</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="#" data-section="courier-section">Courier</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="#" data-section="warehouse-section">Warehouse</a>
+                </li>
+            </ul>
+            <span class="navbar-text" id="auth-status-badge">
+                Not authenticated
+            </span>
+        </div>
+    </div>
+</nav>
+
+<main class="container my-4">
+    <!-- Alerts -->
+    <div id="global-alert" class="alert d-none" role="alert"></div>
+
+    <!-- Public tracking -->
+    <section id="public-section" class="app-section">
+        <div class="row">
+            <div class="col-lg-6">
+                <div class="card shadow-sm">
+                    <div class="card-header bg-white border-0">
+                        <h5 class="card-title mb-0">Track your shipment</h5>
+                        <small class="text-muted">Enter tracking number to see status and history.</small>
+                    </div>
+                    <div class="card-body">
+                        <form id="track-form" class="row g-3">
+                            <div class="col-12">
+                                <label for="tracking-number" class="form-label">Tracking number (UUID)</label>
+                                <input type="text" class="form-control" id="tracking-number"
+                                       placeholder="00000000-0000-0000-0000-000000000000" required>
+                            </div>
+                            <div class="col-12">
+                                <button type="submit" class="btn btn-primary w-100">
+                                    Track
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-6 mt-4 mt-lg-0">
+                <div class="card shadow-sm h-100">
+                    <div class="card-header bg-white border-0">
+                        <h5 class="card-title mb-0">Tracking result</h5>
+                    </div>
+                    <div class="card-body">
+                        <div id="tracking-result-empty" class="text-muted">
+                            No data yet. Submit a tracking number to see details.
+                        </div>
+                        <div id="tracking-result" class="d-none">
+                            <p><strong>Tracking number:</strong> <span id="track-number-value"></span></p>
+                            <p><strong>Status:</strong> <span id="track-status-value" class="badge bg-info"></span></p>
+                            <p><strong>Current location:</strong> <span id="track-location-value"></span></p>
+                            <hr>
+                            <h6>History</h6>
+                            <ul class="timeline list-unstyled" id="track-history-list">
+                                <!-- Filled by JS -->
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Auth section -->
+    <section id="auth-section" class="app-section d-none">
+        <div class="row">
+            <div class="col-lg-6">
+                <div class="card shadow-sm mb-4">
+                    <div class="card-header bg-white border-0">
+                        <h5 class="card-title mb-0">Login</h5>
+                    </div>
+                    <div class="card-body">
+                        <form id="login-form" class="row g-3">
+                            <div class="col-12">
+                                <label class="form-label" for="login-username">Username</label>
+                                <input type="text" class="form-control" id="login-username" required>
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label" for="login-password">Password</label>
+                                <input type="password" class="form-control" id="login-password" required>
+                            </div>
+                            <div class="col-12">
+                                <button type="submit" class="btn btn-primary w-100">Login</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-6">
+                <div class="card shadow-sm mb-4">
+                    <div class="card-header bg-white border-0">
+                        <h5 class="card-title mb-0">Register</h5>
+                    </div>
+                    <div class="card-body">
+                        <form id="register-form" class="row g-3">
+                            <div class="col-12">
+                                <label class="form-label" for="register-username">Username</label>
+                                <input type="text" class="form-control" id="register-username" required>
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label" for="register-email">Email</label>
+                                <input type="email" class="form-control" id="register-email" required>
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label" for="register-fullname">Full name</label>
+                                <input type="text" class="form-control" id="register-fullname">
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label" for="register-password">Password</label>
+                                <input type="password" class="form-control" id="register-password" required>
+                            </div>
+                            <div class="col-12">
+                                <button type="submit" class="btn btn-success w-100">Register &amp; Login</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-12">
+                <div class="card shadow-sm">
+                    <div class="card-header bg-white border-0 d-flex justify-content-between align-items-center">
+                        <h5 class="card-title mb-0">Token info</h5>
+                        <button class="btn btn-outline-danger btn-sm" id="logout-btn">Logout</button>
+                    </div>
+                    <div class="card-body">
+                        <p class="mb-1"><strong>Access token:</strong></p>
+                        <pre class="small bg-light p-2 rounded" id="access-token-display">Not set</pre>
+                        <p class="mb-1"><strong>Refresh token:</strong></p>
+                        <pre class="small bg-light p-2 rounded" id="refresh-token-display">Not set</pre>
+                        <button class="btn btn-outline-primary btn-sm" id="verify-token-btn">
+                            Verify refresh token
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Client section -->
+    <section id="client-section" class="app-section d-none">
+        <div class="row">
+            <div class="col-lg-5">
+                <div class="card shadow-sm mb-4">
+                    <div class="card-header bg-white border-0">
+                        <h5 class="card-title mb-0">Create shipment (CLIENT)</h5>
+                    </div>
+                    <div class="card-body">
+                        <form id="create-shipment-form" class="row g-3">
+                            <div class="col-12">
+                                <label class="form-label" for="recipient-address">Recipient address</label>
+                                <input type="text" class="form-control" id="recipient-address" required>
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label" for="recipient-phone">Recipient phone</label>
+                                <input type="text" class="form-control" id="recipient-phone" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label" for="shipment-weight">Weight (kg)</label>
+                                <input type="number" step="0.01" min="0" class="form-control" id="shipment-weight"
+                                       required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label" for="tariff-id">Tariff ID</label>
+                                <input type="number" min="1" class="form-control" id="tariff-id" required>
+                            </div>
+                            <div class="col-12">
+                                <button type="submit" class="btn btn-primary w-100">Create</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+                <div class="alert alert-info small">
+                    These operations require a user with role <code>CLIENT</code> and a valid access token.
+                </div>
+            </div>
+
+            <div class="col-lg-7">
+                <div class="card shadow-sm mb-4">
+                    <div class="card-header bg-white border-0 d-flex justify-content-between align-items-center">
+                        <h5 class="card-title mb-0">My shipments</h5>
+                        <button class="btn btn-outline-primary btn-sm" id="refresh-shipments-btn">Refresh</button>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-sm table-hover align-middle">
+                                <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Tracking</th>
+                                    <th>Status</th>
+                                    <th>Price</th>
+                                    <th>Paid</th>
+                                    <th></th>
+                                </tr>
+                                </thead>
+                                <tbody id="shipments-table-body">
+                                <!-- Filled by JS -->
+                                </tbody>
+                            </table>
+                        </div>
+                        <p class="small text-muted mb-0" id="shipments-pagination-info"></p>
+                    </div>
+                </div>
+
+                <div class="card shadow-sm">
+                    <div class="card-header bg-white border-0">
+                        <h5 class="card-title mb-0">Pay for shipment</h5>
+                    </div>
+                    <div class="card-body">
+                        <form id="pay-form" class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label" for="pay-shipment-id">Shipment ID</label>
+                                <input type="number" class="form-control" id="pay-shipment-id" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label" for="pay-type">Payment type</label>
+                                <select id="pay-type" class="form-select">
+                                    <option value="CLICK" selected>CLICK</option>
+                                    <option value="PAYME">PAYME</option>
+                                </select>
+                            </div>
+                            <div class="col-12">
+                                <button type="submit" class="btn btn-success w-100">Pay</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Admin section -->
+    <section id="admin-section" class="app-section d-none">
+        <div class="row">
+            <div class="col-lg-4">
+                <div class="card shadow-sm mb-4">
+                    <div class="card-header bg-white border-0 d-flex justify-content-between align-items-center">
+                        <h5 class="card-title mb-0">Statistics (ADMIN)</h5>
+                        <button class="btn btn-outline-primary btn-sm" id="reload-stats-btn">Reload</button>
+                    </div>
+                    <div class="card-body">
+                        <ul class="list-unstyled mb-0" id="admin-stats-list">
+                            <!-- Filled by JS -->
+                        </ul>
+                    </div>
+                </div>
+                <div class="alert alert-info small">
+                    Requires user with role <code>ADMIN</code>.
+                </div>
+            </div>
+            <div class="col-lg-8">
+                <div class="card shadow-sm">
+                    <div class="card-header bg-white border-0 d-flex justify-content-between align-items-center">
+                        <h5 class="card-title mb-0">Courier performance</h5>
+                        <button class="btn btn-outline-primary btn-sm" id="reload-performance-btn">Reload</button>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-sm table-hover align-middle">
+                                <thead>
+                                <tr>
+                                    <th>Courier</th>
+                                    <th>Delivered count</th>
+                                </tr>
+                                </thead>
+                                <tbody id="courier-performance-body">
+                                <!-- Filled by JS -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Courier section -->
+    <section id="courier-section" class="app-section d-none">
+        <div class="row">
+            <div class="col-12">
+                <div class="card shadow-sm">
+                    <div class="card-header bg-white border-0 d-flex justify-content-between align-items-center">
+                        <h5 class="card-title mb-0">My tasks (COURIER)</h5>
+                        <button class="btn btn-outline-primary btn-sm" id="reload-tasks-btn">Reload</button>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-sm table-hover align-middle">
+                                <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Tracking</th>
+                                    <th>Status</th>
+                                    <th>Recipient</th>
+                                    <th></th>
+                                </tr>
+                                </thead>
+                                <tbody id="courier-tasks-body">
+                                <!-- Filled by JS -->
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="alert alert-info small mt-3 mb-0">
+                            Requires user with role <code>COURIER</code>.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Warehouse section -->
+    <section id="warehouse-section" class="app-section d-none">
+        <div class="row">
+            <div class="col-lg-6">
+                <div class="card shadow-sm mb-4">
+                    <div class="card-header bg-white border-0">
+                        <h5 class="card-title mb-0">Receive shipment (MANAGER)</h5>
+                    </div>
+                    <div class="card-body">
+                        <form id="warehouse-receive-form" class="row g-3">
+                            <div class="col-12">
+                                <label class="form-label" for="receive-tracking-number">Tracking number (UUID)</label>
+                                <input type="text" id="receive-tracking-number" class="form-control" required>
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label" for="receive-warehouse-id">Warehouse ID</label>
+                                <input type="number" id="receive-warehouse-id" class="form-control" required>
+                            </div>
+                            <div class="col-12">
+                                <button type="submit" class="btn btn-primary w-100">Receive</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <div class="card shadow-sm mb-4">
+                    <div class="card-header bg-white border-0">
+                        <h5 class="card-title mb-0">Dispatch shipment (MANAGER)</h5>
+                    </div>
+                    <div class="card-body">
+                        <form id="warehouse-dispatch-form" class="row g-3">
+                            <div class="col-12">
+                                <label class="form-label" for="dispatch-shipment-id">Shipment ID</label>
+                                <input type="number" id="dispatch-shipment-id" class="form-control" required>
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label" for="dispatch-courier-id">Courier ID</label>
+                                <input type="number" id="dispatch-courier-id" class="form-control" required>
+                            </div>
+                            <div class="col-12">
+                                <button type="submit" class="btn btn-success w-100">Dispatch</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+                <div class="alert alert-info small">
+                    Requires user with role <code>MANAGER</code>.
+                </div>
+            </div>
+        </div>
+    </section>
+</main>
+
+<!-- Bootstrap bundle (with Popper) -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
+        integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz"
+        crossorigin="anonymous"></script>
+
+<!-- App script -->
+<script src="/js/app.js"></script>
+</body>
+</html>
+

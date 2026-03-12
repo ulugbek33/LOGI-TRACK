@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <title>Backend Assignment: LogiTrack</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <style>
+        body {
+            background-color: #f4f6f9;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        .assignment-card {
+            background: white;
+            border-radius: 12px;
+            padding: 40px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+        }
+
+        .title {
+            color: #1f4e9e;
+            font-weight: 700;
+        }
+
+        .section-title {
+            color: #1f4e9e;
+            font-weight: 600;
+            margin-top: 50px;
+            border-bottom: 2px solid #1f4e9e;
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+        }
+
+        code {
+            background-color: #eef2ff;
+            padding: 3px 6px;
+            border-radius: 5px;
+            color: #0d47a1;
+            font-family: 'Consolas', monospace;
+            font-size: 0.9em;
+        }
+
+        .api-card {
+            border-left: 4px solid #1f4e9e;
+            background-color: #fff;
+            padding: 20px;
+            margin-bottom: 25px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+
+        .api-method {
+            font-weight: bold;
+            display: inline-block;
+            min-width: 60px;
+        }
+
+        .method-get { color: #28a745; }
+        .method-post { color: #ffc107; }
+        .method-put { color: #007bff; }
+
+        .role-badge {
+            background-color: #6c757d;
+            color: white;
+            font-size: 0.8em;
+            padding: 4px 8px;
+            border-radius: 12px;
+            vertical-align: middle;
+            margin-left: 10px;
+        }
+
+        pre {
+            background-color: #2d2d2d;
+            color: #f8f8f2;
+            padding: 15px;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            margin-top: 10px;
+        }
+
+        h5.topic-header {
+            color: #495057;
+            font-weight: 700;
+            margin-top: 30px;
+            margin-bottom: 15px;
+            background-color: #e9ecef;
+            padding: 10px;
+            border-radius: 5px;
+        }
+
+        ul {
+            margin-bottom: 10px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container mt-5 mb-5">
+    <div class="assignment-card">
+
+        <h1 class="text-center title">
+            Backend Assignment: "LogiTrack" — Logistika va Kuryerlik Tizimi
+        </h1>
+
+        <hr>
+
+        <p>
+            Ushbu loyiha sizning <strong>Spring Boot, REST API, Security, Transaction management</strong>
+            bo‘yicha bilimlaringizni real logistika tizimi misolida tekshirish uchun mo‘ljallangan.
+        </p>
+
+        <p>
+            Siz <strong>FedEx, DHL, UPS</strong> kabi yuk tashish platformasining backend logikasini yaratishingiz kerak bo‘ladi.
+        </p>
+
+        <!-- SECTION 1 -->
+        <h3 class="section-title">1. Tizim Arxitekturasi va Entity'lar</h3>
+
+        <div class="row">
+            <div class="col-md-6">
+                <h5>1. User (Foydalanuvchi)</h5>
+                <ul>
+                    <li><code>id</code> (Long)</li>
+                    <li><code>fullName</code> (String)</li>
+                    <li><code>email</code> (String, unique)</li>
+                    <li><code>password</code> (String, hashed)</li>
+                    <li><code>role</code> (Enum: ADMIN, MANAGER, COURIER, CLIENT)</li>
+                    <li><code>status</code> (Enum: ACTIVE, BLOCKED)</li>
+                </ul>
+
+                <h5>2. Warehouse (Ombor)</h5>
+                <ul>
+                    <li><code>id</code> (Long)</li>
+                    <li><code>name</code> (String)</li>
+                    <li><code>location</code> (String)</li>
+                    <li><code>capacity</code> (Integer)</li>
+                    <li><code>isActive</code> (Boolean)</li>
+                    <li><code>manager</code> (@OneToOne User - MANAGER)</li>
+                </ul>
+
+                <h5>3. Vehicle (Transport)</h5>
+                <ul>
+                    <li><code>id</code> (Long)</li>
+                    <li><code>plateNumber</code> (String)</li>
+                    <li><code>type</code> (Enum: TRUCK, VAN, SCOOTER)</li>
+                    <li><code>capacityKg</code> (Double)</li>
+                    <li><code>currentDriver</code> (@OneToOne User - COURIER)</li>
+                </ul>
+
+                <h5>7. DeliveryRoute</h5>
+                <ul>
+                    <li><code>courier</code> (@ManyToOne)</li>
+                    <li><code>vehicle</code> (@ManyToOne)</li>
+                    <li><code>startTime</code> (LocalDateTime)</li>
+                    <li><code>endTime</code> (LocalDateTime)</li>
+                    <li><code>status</code> (STARTED, COMPLETED)</li>
+                </ul>
+            </div>
+            <div class="col-md-6">
+                <h5>4. Tariff (Narxlar Siyosati)</h5>
+                <ul>
+                    <li><code>id</code> (Long)</li>
+                    <li><code>name</code> (String)</li>
+                    <li><code>basePrice</code> (BigDecimal)</li>
+                    <li><code>pricePerKg</code> (BigDecimal)</li>
+                    <li><code>pricePerKm</code> (BigDecimal)</li>
+                    <li><code>estimatedDays</code> (Integer)</li>
+                </ul>
+
+                <h5>5. Shipment (Yuk)</h5>
+                <ul>
+                    <li><code>id</code> (Long)</li>
+                    <li><code>trackingNumber</code> (Unique UUID)</li>
+                    <li><code>sender</code> (@ManyToOne User - CLIENT)</li>
+                    <li><code>recipientAddress</code> (String)</li>
+                    <li><code>recipientPhone</code> (String)</li>
+                    <li><code>weight</code> (Double)</li>
+                    <li><code>status</code> (CREATED, PICKED_UP, IN_WAREHOUSE, IN_TRANSIT, DELIVERED, RETURNED)</li>
+                    <li><code>currentLocation</code> (@ManyToOne Warehouse)</li>
+                    <li><code>assignedCourier</code> (@ManyToOne User - COURIER)</li>
+                    <li><code>tariff</code> (@ManyToOne Tariff)</li>
+                    <li><code>price</code> (BigDecimal, calculated)</li>
+                </ul>
+
+                <h5>6. ShipmentHistory</h5>
+                <ul>
+                    <li><code>shipment</code> (@ManyToOne)</li>
+                    <li><code>status</code> (Enum)</li>
+                    <li><code>description</code> (String)</li>
+                    <li><code>location</code> (String)</li>
+                    <li><code>timestamp</code> (LocalDateTime)</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- SECTION 2 -->
+        <h3 class="section-title">2. REST API Logikasi va Endpointlar</h3>
+
+        <!-- 1. PUBLIC API -->
+        <h5 class="topic-header">1. 🌍 Public API (Hamma uchun ochiq)</h5>
+
+        <div class="api-card">
+            <h4><span class="api-method method-get">GET</span> /api/public/track/{trackingNumber}</h4>
+            <span class="role-badge bg-info">Anyone</span>
+            <p class="mt-2"><strong>Vazifasi:</strong> Yuk qayerda ekanligini ko'rsatish.</p>
+            <p><strong>Logika:</strong></p>
+            <ul>
+                <li>Baza (Shipment jadvali)dan <code>trackingNumber</code> (masalan, "TRK-9988") bo'yicha yukni qidiradi.</li>
+                <li>Agar topilsa, unga bog'langan barcha <code>ShipmentHistory</code> (tarix) ma'lumotlarini olib keladi.</li>
+                <li>Yukning hozirgi statusi va manzilini qaytaradi.</li>
+            </ul>
+            <strong>Javob (Response):</strong>
+            <pre><code>{
+  "trackingNumber": "TRK-9988",
+  "status": "IN_TRANSIT",
+  "currentLocation": "Sergeli Hub",
+  "history": [
+    {"status": "CREATED", "date": "2023-10-01 10:00"},
+    {"status": "IN_WAREHOUSE", "date": "2023-10-02 14:00"},
+    {"status": "IN_TRANSIT", "date": "2023-10-03 09:00"}
+  ]
+}</code></pre>
+        </div>
+
+        <!-- 2. SHIPMENT MANAGEMENT -->
+        <h5 class="topic-header">2. 📦 Shipment Management (Mijozlar uchun)</h5>
+
+        <div class="api-card">
+            <h4><span class="api-method method-post">POST</span> /api/shipments</h4>
+            <span class="role-badge">ROLE_CLIENT</span>
+            <p class="mt-2"><strong>Vazifasi:</strong> Yangi yuk (posilka) yaratish va narxni hisoblash.</p>
+            <p><strong>Logika:</strong></p>
+            <ul>
+                <li><strong>Input:</strong> Mijoz faqat Og'irlik (weight), Manzil, va Tariff ID ni yuboradi.</li>
+                <li><strong>Calculation:</strong> Backend Tariff jadvalidan narxlarni oladi. <br>
+                    Formula: <code>Price = BasePrice + (Weight * PricePerKg)</code>.</li>
+                <li>Agar tarif "Express" bo'lsa, summani oshiradi.</li>
+                <li><strong>Tracking Number:</strong> UUID.randomUUID() yoki maxsus generator orqali unikal kod yaratadi.</li>
+                <li><strong>Status:</strong> Boshlang'ich status <code>CREATED</code> bo'ladi va bazaga saqlaydi.</li>
+            </ul>
+        </div>
+
+        <div class="api-card">
+            <h4><span class="api-method method-get">GET</span> /api/shipments/my</h4>
+            <span class="role-badge">ROLE_CLIENT</span>
+            <p class="mt-2"><strong>Vazifasi:</strong> Faqat o'sha odam yuborgan yuklarni ro'yxatini qaytarish.</p>
+            <p><strong>Logika:</strong></p>
+            <ul>
+                <li>Spring Security dan hozirgi kirgan odamni aniqlaydi (<code>SecurityContextHolder</code>).</li>
+                <li>Repository da so'rov: <code>findAllBySender(currentUser)</code>.</li>
+                <li>Boshqa odamlarning yuki ko'rinmasligi shart!</li>
+            </ul>
+        </div>
+
+        <div class="api-card">
+            <h4><span class="api-method method-post">POST</span> /api/shipments/{id}/pay</h4>
+            <span class="role-badge">ROLE_CLIENT</span>
+            <p class="mt-2"><strong>Vazifasi:</strong> Yaratilgan yuk uchun to'lov qilish (Mock).</p>
+            <p><strong>Logika:</strong></p>
+            <ul>
+                <li>Yukni ID orqali topadi.</li>
+                <li><code>paid</code> (to'langanmi?) degan boolean fieldni <code>true</code> qiladi.</li>
+                <li>Agar to'lov qilinmasa, kuryer yukni olib ketmasligi kerak (ixtiyoriy tekshiruv).</li>
+            </ul>
+        </div>
+
+        <!-- 3. WAREHOUSE LOGIC -->
+        <h5 class="topic-header">3. 🏢 Warehouse Logic (Ombor menejeri uchun)</h5>
+
+        <div class="api-card">
+            <h4><span class="api-method method-post">POST</span> /api/warehouse/receive</h4>
+            <span class="role-badge bg-warning text-dark">ROLE_MANAGER</span>
+            <p class="mt-2"><strong>Vazifasi:</strong> Yuk omborga kelib tushdi, deb belgilash.</p>
+            <p><strong>Logika:</strong></p>
+            <ul>
+                <li><strong>Input:</strong> <code>trackingNumber</code> va <code>warehouseId</code>.</li>
+                <li>Yukni topadi va statusini <code>IN_WAREHOUSE</code> ga o'zgartiradi.</li>
+                <li>Yukning <code>currentLocation</code> maydoniga shu omborni yozib qo'yadi.</li>
+                <li><strong>History:</strong> ShipmentHistory jadvaliga yangi yozuv qo'shadi ("Omborga qabul qilindi").</li>
+            </ul>
+        </div>
+
+        <div class="api-card">
+            <h4><span class="api-method method-post">POST</span> /api/warehouse/dispatch</h4>
+            <span class="role-badge bg-warning text-dark">ROLE_MANAGER</span>
+            <p class="mt-2"><strong>Vazifasi:</strong> Yukni ombordan chiqarib, Kuryerga topshirish.</p>
+            <p><strong>Logika:</strong></p>
+            <ul>
+                <li><strong>Input:</strong> <code>shipmentId</code> va <code>courierId</code> (qaysi haydovchi olib ketyapti?).</li>
+                <li>Yukning statusini <code>IN_TRANSIT</code> (Yo'lda) ga o'zgartiradi.</li>
+                <li>Yukning <code>assignedCourier</code> maydoniga o'sha haydovchini biriktiradi.</li>
+                <li>Ombordan (currentLocation) chiqarib tashlaydi (<code>null</code> qiladi yoki "On Road" deb yozadi).</li>
+            </ul>
+        </div>
+
+        <!-- 4. COURIER API -->
+        <h5 class="topic-header">4. 🚚 Courier API (Kuryerlar uchun)</h5>
+
+        <div class="api-card">
+            <h4><span class="api-method method-get">GET</span> /api/courier/tasks</h4>
+            <span class="role-badge bg-success">ROLE_COURIER</span>
+            <p class="mt-2"><strong>Vazifasi:</strong> "Menga bugun qanday ishlar yuklangan?" degan savolga javob.</p>
+            <p><strong>Logika:</strong></p>
+            <ul>
+                <li>Tizimga kirgan kuryerni aniqlaydi.</li>
+                <li>Repository: <code>findByAssignedCourierAndStatus(courier, IN_TRANSIT)</code>.</li>
+                <li>Faqat unga tegishli va hali yetkazilmagan yuklarni qaytaradi.</li>
+            </ul>
+        </div>
+
+        <div class="api-card">
+            <h4><span class="api-method method-put">PUT</span> /api/courier/shipment/{id}/status</h4>
+            <span class="role-badge bg-success">ROLE_COURIER</span>
+            <p class="mt-2"><strong>Vazifasi:</strong> Yukni manzilga tashlab, "Yetkazildi" deb belgilash.</p>
+            <p><strong>Logika:</strong></p>
+            <ul>
+                <li>Statusni <code>DELIVERED</code> ga o'zgartiradi.</li>
+                <li><strong>Validatsiya:</strong> Agar yuk allaqachon yetkazilgan bo'lsa, xato beradi.</li>
+                <li><strong>History:</strong> Tarixga "Mijozga topshirildi" deb yozadi.</li>
+                <li><em>Advanced:</em> Bu API chaqirilgandan so'ng, mijozga SMS yoki Email ketishi mumkin.</li>
+            </ul>
+        </div>
+
+        <!-- 5. ADMIN ANALYTICS -->
+        <h5 class="topic-header">5. 📊 Admin Analytics (Boshliqlar uchun)</h5>
+
+        <div class="api-card">
+            <h4><span class="api-method method-get">GET</span> /api/admin/stats</h4>
+            <span class="role-badge bg-danger">ROLE_ADMIN</span>
+            <p class="mt-2"><strong>Vazifasi:</strong> Umumiy statistika.</p>
+            <p><strong>Logika:</strong></p>
+            <ul>
+                <li><code>count()</code>: Jami yuklar soni.</li>
+                <li><code>sum(price)</code>: Jami tushgan pul (Revenue).</li>
+                <li><code>countByStatus(DELIVERED)</code>: Yetkazilgan yuklar foizi.</li>
+            </ul>
+        </div>
+
+        <div class="api-card">
+            <h4><span class="api-method method-get">GET</span> /api/admin/couriers/performance</h4>
+            <span class="role-badge bg-danger">ROLE_ADMIN</span>
+            <p class="mt-2"><strong>Vazifasi:</strong> Eng yaxshi ishlayotgan kuryerlarni aniqlash.</p>
+            <p><strong>Logika (SQL Group By):</strong></p>
+            <ul>
+                <li>Bazadan so'rov: "Har bir kuryer nechta yuk yetkazdi?".</li>
+                <li><code>WHERE status = 'DELIVERED'</code> sharti bo'lishi shart.</li>
+            </ul>
+            <strong>Javob (Response):</strong>
+            <pre>
+                <code>[
+  {"courier": "Ali Valiyev", "deliveredCount": 150},
+  {"courier": "G'ani G'aniyev", "deliveredCount": 120}
+]</code>
+            </pre>
+        </div>
+
+    </div>
+</div>
+
+</body>
+</html>
